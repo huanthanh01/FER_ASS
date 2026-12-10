@@ -1,22 +1,33 @@
-import { execSync } from 'child_process';
+import { execFileSync } from 'child_process';
 import { readFileSync } from 'fs';
-import path from 'path';
 import { fileURLToPath } from 'url';
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const rootDir = path.resolve(__dirname, '..', '..');
+const rootDir = fileURLToPath(new URL('../..', import.meta.url));
+const npmBin = process.platform === 'win32' ? 'npm.cmd' : 'npm';
 
-const run = (cmd) => execSync(cmd, { cwd: rootDir, stdio: 'inherit' });
+execFileSync(npmBin, ['install', '--no-package-lock'], {
+  cwd: rootDir,
+  stdio: 'inherit',
+});
 
-run('npm install --no-package-lock');
+const rolldownVer = JSON.parse(
+  readFileSync(new URL('../../node_modules/rolldown/package.json', import.meta.url), 'utf8')
+).version;
+const oxideVer = JSON.parse(
+  readFileSync(new URL('../../node_modules/@tailwindcss/oxide/package.json', import.meta.url), 'utf8')
+).version;
+const lightningVer = JSON.parse(
+  readFileSync(new URL('../../node_modules/lightningcss/package.json', import.meta.url), 'utf8')
+).version;
 
-const getVer = (pkg) =>
-  JSON.parse(readFileSync(path.join(rootDir, 'node_modules', pkg, 'package.json'), 'utf8')).version;
-
-const bindings = [
-  `@rolldown/binding-linux-x64-gnu@${getVer('rolldown')}`,
-  `@tailwindcss/oxide-linux-x64-gnu@${getVer('@tailwindcss/oxide')}`,
-  `lightningcss-linux-x64-gnu@${getVer('lightningcss')}`,
-];
-
-run(`npm install --no-save ${bindings.join(' ')}`);
+execFileSync(
+  npmBin,
+  [
+    'install',
+    '--no-save',
+    `@rolldown/binding-linux-x64-gnu@${rolldownVer}`,
+    `@tailwindcss/oxide-linux-x64-gnu@${oxideVer}`,
+    `lightningcss-linux-x64-gnu@${lightningVer}`,
+  ],
+  { cwd: rootDir, stdio: 'inherit' }
+);

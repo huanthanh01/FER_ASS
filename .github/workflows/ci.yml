@@ -34,5 +34,5 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - run: >
           semgrep scan --config auto --error
-          --exclude-rule=javascript.express.security.audit.express-check-csurf-middleware-usage
-          --exclude-rule=problem-based-packs.insecure-transport.js-node.using-http-server
+          --exclude-rule=javascript.express.security.audit.express-check-csurf-middleware-usage.express-check-csurf-middleware-usage
+          --exclude-rule=problem-based-packs.insecure-transport.js-node.using-http-server.using-http-server
