@@ -140,6 +140,27 @@ Follow these steps to run the mobile app and test Google Login on your physical 
    * Open Safari/Chrome on your phone, navigate to `https://huan-badminton-shop-fpt.loca.lt` once, type the host machine's public IP shown on the screen, and click **Continue** to bypass the localtunnel warning page.
    * Go back to the mobile app, click **Login with Google**, choose your account, and it will authenticate successfully.
 
+## 🌐 Live Deployment & Engineering Docs
+
+- **Frontend (Vercel):** *(Paste your live Vercel URL here, e.g. `https://fer-ass.vercel.app`)*
+- **Backend API (Render):** *(Paste your live Render URL here, e.g. `https://badmintonshop-be.onrender.com/api/products`)*
+
+### Testing & CI Commands
+```bash
+npm test          # 23 unit, API & security tests (BadmintonShop-BE + BadmintonShop-Web)
+npm run test:e2e  # Playwright E2E test suite
+```
+
+### Engineering Documentation
+- [CLAUDE.md](./CLAUDE.md) – Testing commands, design tokens, security & agent rules
+- [docs/final-report.md](./docs/final-report.md) – Final project report (M4)
+- [docs/demo-day-slides.md](./docs/demo-day-slides.md) – Demo Day 8-slide outline & Q&A prep
+- [docs/automations.md](./docs/automations.md) – Custom slash commands, read-only subagent & Playwright MCP (Lab 05)
+- [docs/security-report.md](./docs/security-report.md) – Security audit, triage & fixes (Lab 07)
+- [docs/review-comparison.md](./docs/review-comparison.md) & [docs/bug-hunt.md](./docs/bug-hunt.md) – Code review study & debugging log (Lab 08)
+- [docs/runbook.md](./docs/runbook.md) & [docs/postmortem-drill.md](./docs/postmortem-drill.md) – Deployment runbook & incident postmortem (Lab 09)
+- [logs/ThanhAnhHuan.md](./logs/ThanhAnhHuan.md) – AI Engineering Log & final reflection
+
 ## 📄 License
 
 This project is open-source and available under the ISC License.
