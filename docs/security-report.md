@@ -10,6 +10,10 @@
 | AI Review | Missing server-side JWT/session ownership check on `/api/auth/profile/:id` and `/api/orders/user/:userId` | `BadmintonShop-BE/routes/auth.js:13`, `routes/orders.js` | Yes | High | **Later (Next sprint)** — requires introducing JWT middleware across FE/Web/BE without breaking current MVP clients |
 | `npm audit` | `@xmldom/xmldom` high-severity XML parser advisories | `node_modules/@xmldom/xmldom` (via Expo `plist` build tool) | False positive (runtime) | Low (dev/build only) | **Ignore for runtime** — transitive dependency used only during local Expo native build configuration, never parses untrusted user XML at runtime |
 | `npm audit` | `axios <= 1.19.0` advisories (ReDoS / prototype pollution in `fromDataURI` & proxy redirect) | `node_modules/axios` | Partial | Medium | **Later** — app only calls fixed internal API URLs (no user-controlled redirect URLs or `data:` URIs); upgrade `axios` in next dependency bump |
+| Semgrep | Mutable GitHub Action tags (`actions/checkout@v4`, `actions/setup-node@v4`) | `.github/workflows/ci.yml:12,13,28` | Yes | Medium | **Fixed now** — pinned both actions to full 40-char commit SHAs |
+| Semgrep | Missing Subresource Integrity (`integrity`) attribute on external CDN stylesheet | `BadmintonShop-Web/index.html:7` | Yes | Medium | **Fixed now** — added `sha384` SRI hash and `crossorigin="anonymous"` |
+| Semgrep | `express-check-csurf-middleware-usage` on Express app | `BadmintonShop-BE/index.js:9` | False positive | Low | **Ignore (excluded in CI)** — backend is a stateless JSON REST API without cookie-based session auth, so CSRF middleware does not apply |
+| Semgrep | `using-http-server` on Node HTTP server | `BadmintonShop-BE/index.js:15` | False positive | Low | **Ignore (excluded in CI)** — TLS/HTTPS termination is handled by the hosting reverse proxy (Render) in production |
 
 ---
 

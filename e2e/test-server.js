@@ -1,4 +1,3 @@
-const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const mongoose = require('mongoose');
@@ -30,9 +29,7 @@ async function start() {
   }
 
   const app = createTestApp();
-  const server = http.createServer(app);
-
-  server.listen(PORT, () => {
+  const server = app.listen(PORT, () => {
     console.log(`[E2E Test Server] Listening on http://localhost:${PORT}`);
   });
 
