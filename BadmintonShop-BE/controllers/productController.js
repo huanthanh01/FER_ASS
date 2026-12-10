@@ -52,8 +52,9 @@ const productController = {
       if (category && category !== 'All') {
         query.category = category;
       }
-      if (search) {
-        query.name = { $regex: search, $options: 'i' };
+      if (search && typeof search === 'string') {
+        const escapedSearch = search.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        query.name = { $regex: escapedSearch, $options: 'i' };
       }
       
       let sortObj = { createdAt: -1 }; // newest by default

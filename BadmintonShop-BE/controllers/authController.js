@@ -7,6 +7,16 @@ const authController = {
   register: async (req, res) => {
     const { fullname, email, username, password, phoneNumber } = req.body;
     try {
+      if (
+        typeof email !== 'string' ||
+        typeof username !== 'string' ||
+        typeof password !== 'string' ||
+        !username.trim() ||
+        !password
+      ) {
+        return res.status(400).json({ success: false, error: 'Invalid registration input' });
+      }
+
       const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
       if (!emailRegex.test(email)) {
         return res.status(400).json({ success: false, error: 'Invalid email format' });
@@ -54,7 +64,10 @@ const authController = {
   // Login
   login: async (req, res) => {
     const { username, password } = req.body;
-    console.log(`[LOGIN ATTEMPT] username: '${username}', password: '${password}'`);
+    if (typeof username !== 'string' || typeof password !== 'string' || !username.trim() || !password) {
+      return res.status(400).json({ success: false, error: 'Invalid username or password' });
+    }
+    console.log(`[LOGIN ATTEMPT] username: '${username}'`);
     try {
       // Check if user exists by username OR email
       const user = await User.findOne({ 
@@ -101,6 +114,9 @@ const authController = {
   // Admin Login
   adminLogin: async (req, res) => {
     const { username, password } = req.body;
+    if (typeof username !== 'string' || typeof password !== 'string' || !username.trim() || !password) {
+      return res.status(400).json({ success: false, error: 'Invalid admin credentials' });
+    }
     try {
       const user = await User.findOne({ 
         $or: [{ username: username }, { email: username }] 

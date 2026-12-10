@@ -195,6 +195,7 @@ export const styles = StyleSheet.create({
   },
   specPillsRow: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     gap: 6,
     marginTop: 4,
   },
