@@ -1,5 +1,5 @@
 {
-  "installCommand": "cd .. && npm install --no-package-lock && npm install --no-save @rolldown/binding-linux-x64-gnu@$(node -p \"require('./node_modules/rolldown/package.json').version\") @tailwindcss/oxide-linux-x64-gnu@$(node -p \"require('./node_modules/@tailwindcss/oxide/package.json').version\") lightningcss-linux-x64-gnu@$(node -p \"require('./node_modules/lightningcss/package.json').version\")",
+  "installCommand": "node scripts/vercel-install.mjs",
   "rewrites": [
     { "source": "/(.*)", "destination": "/index.html" }
   ]
