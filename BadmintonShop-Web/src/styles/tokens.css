@@ -1,0 +1,40 @@
+/* Mini Design System Tokens (Lab 06) */
+:root {
+  /* Brand Colors */
+  --token-primary: #84cc16;
+  --token-accent: #f97316;
+
+  /* Neutral Greys */
+  --token-neutral-50: #f8fafc;
+  --token-neutral-200: #e2e8f0;
+  --token-neutral-600: #475569;
+  --token-neutral-900: #0f172a;
+
+  /* Typography Scale (2 headings + 1 body) */
+  --token-font-h1: 2rem;
+  --token-font-h2: 1.375rem;
+  --token-font-body: 0.9375rem;
+
+  /* Spacing Scale */
+  --token-space-1: 0.25rem;
+  --token-space-2: 0.5rem;
+  --token-space-3: 0.75rem;
+  --token-space-4: 1rem;
+  --token-space-6: 1.5rem;
+  --token-space-8: 2rem;
+}
+
+[data-theme='dark'] {
+  --token-primary: #f97316;
+  --token-accent: #facc15;
+  --token-neutral-50: #111111;
+  --token-neutral-200: #333333;
+  --token-neutral-600: #a3a3a3;
+  --token-neutral-900: #ffffff;
+}
+
+/* Keyboard Accessibility: ensure visible focus ring on Tab navigation */
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--token-primary);
+  outline-offset: 2px;
+}

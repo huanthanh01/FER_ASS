@@ -8,6 +8,15 @@
   ],
   "scripts": {
     "app": "npx concurrently \"npm run dev --workspace=BadmintonShop-BE\" \"npm run start --workspace=BadmintonShop-FE\"",
-    "web": "npx concurrently \"npm run dev --workspace=BadmintonShop-BE\" \"npm run dev --workspace=BadmintonShop-Web\""
+    "web": "npx concurrently \"npm run dev --workspace=BadmintonShop-BE\" \"npm run dev --workspace=BadmintonShop-Web\"",
+    "test": "npm test --workspace=BadmintonShop-BE && npm test --workspace=BadmintonShop-Web",
+    "test:e2e": "playwright test -c e2e/playwright.config.mjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2"
+  },
+  "overrides": {
+    "react": "19.1.0",
+    "react-dom": "19.1.0"
   }
 }

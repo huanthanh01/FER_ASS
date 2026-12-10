@@ -1,9 +1,9 @@
-import React, { useState, useEffect } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, ActivityIndicator, Image, Dimensions, SafeAreaView, StatusBar } from 'react-native';
+import React, { useState, useEffect, useRef } from 'react';
+import { View, Text, ScrollView, TouchableOpacity, ActivityIndicator, Image, StatusBar } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useTheme } from '../constants/ThemeContext';
-import { AppColors } from '../constants/colors';
 import { getProducts } from '../utils/database';
 import { useAppContext } from '../controllers/useAppController';
 import { Product } from '../models/types';
@@ -11,23 +11,22 @@ import { styles } from '../components/styles/shop/RacketFinder.styles';
 
 export default function RacketFinderScreen() {
   const { colors, isDark } = useTheme();
-  const { addToCart, favoriteIds, toggleFavorite } = useAppContext();
+  const { addToCart } = useAppContext();
 
   const [step, setStep] = useState(1);
   const [loading, setLoading] = useState(false);
   const [rackets, setRackets] = useState<Product[]>([]);
   const [results, setResults] = useState<Product[]>([]);
   const [isFallback, setIsFallback] = useState(false);
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // User selections state
   const [selections, setSelections] = useState({
     style: '',      // attacking, defensive, allround
     strength: '',   // weak, medium, strong
     budget: '',     // low, medium, high
-    brand: 'All'     // All, Yonex, Victor, Lining
+    brand: 'All'    // All, Yonex, Victor, Li-Ning
   });
-
-  const windowWidth = Dimensions.get('window').width;
 
   useEffect(() => {
     const fetchAllRackets = async () => {
@@ -41,6 +40,12 @@ export default function RacketFinderScreen() {
       }
     };
     fetchAllRackets();
+
+    return () => {
+      if (timerRef.current) {
+        clearTimeout(timerRef.current);
+      }
+    };
   }, []);
 
   const handleSelect = (field: string, value: string) => {
@@ -65,6 +70,10 @@ export default function RacketFinderScreen() {
   };
 
   const handleReset = () => {
+    if (timerRef.current) {
+      clearTimeout(timerRef.current);
+      timerRef.current = null;
+    }
     setSelections({
       style: '',
       strength: '',
@@ -72,20 +81,39 @@ export default function RacketFinderScreen() {
       brand: 'All'
     });
     setStep(1);
+    setLoading(false);
     setResults([]);
     setIsFallback(false);
   };
 
-  const calculateRecommendations = () => {
+  const calculateRecommendations = async () => {
+    if (timerRef.current) {
+      clearTimeout(timerRef.current);
+    }
     setLoading(true);
     setStep(5); // Results step
 
-    setTimeout(() => {
-      let filtered = rackets;
+    let sourceRackets = rackets;
+    if (sourceRackets.length === 0) {
+      try {
+        const res = await getProducts(false, 1, 100, 'RACKET');
+        if (res.success && res.products) {
+          sourceRackets = res.products;
+          setRackets(res.products);
+        }
+      } catch (error) {
+        console.error("Failed to reload rackets for finder on mobile", error);
+      }
+    }
+
+    timerRef.current = setTimeout(() => {
+      let filtered = sourceRackets;
 
       // Filter by Brand
       if (selections.brand !== 'All') {
-        filtered = filtered.filter(r => (r.brand || '').toLowerCase() === selections.brand.toLowerCase());
+        filtered = filtered.filter(
+          r => (r.brand || '').trim().toLowerCase() === selections.brand.toLowerCase()
+        );
       }
 
       // Filter by Budget
@@ -99,7 +127,7 @@ export default function RacketFinderScreen() {
 
       // Filter by Style (Balance Point)
       filtered = filtered.filter(r => {
-        const balance = (r.balance || '').toLowerCase();
+        const balance = (r.balance || '').trim().toLowerCase();
         if (selections.style === 'attacking') return balance === 'head heavy';
         if (selections.style === 'defensive') return balance === 'head light';
         if (selections.style === 'allround') return balance === 'even balance';
@@ -108,7 +136,7 @@ export default function RacketFinderScreen() {
 
       // Filter by Wrist Strength (Stiffness)
       filtered = filtered.filter(r => {
-        const stiffness = (r.stiffness || '').toLowerCase();
+        const stiffness = (r.stiffness || '').trim().toLowerCase();
         if (selections.strength === 'weak') {
           return stiffness === 'flexible' || stiffness === 'medium';
         }
@@ -123,22 +151,26 @@ export default function RacketFinderScreen() {
 
       if (filtered.length === 0) {
         setIsFallback(true);
-        
+
         // Filter by the selected brand first for fallback if specified
-        const baseRackets = selections.brand !== 'All'
-          ? rackets.filter(r => (r.brand || '').toLowerCase() === selections.brand.toLowerCase())
-          : rackets;
+        const brandRackets = selections.brand !== 'All'
+          ? sourceRackets.filter(
+              r => (r.brand || '').trim().toLowerCase() === selections.brand.toLowerCase()
+            )
+          : sourceRackets;
+
+        const baseRackets = brandRackets.length > 0 ? brandRackets : sourceRackets;
 
         // Fallback style matches
-        let styleMatches = baseRackets.filter(r => {
-          const balance = (r.balance || '').toLowerCase();
+        const styleMatches = baseRackets.filter(r => {
+          const balance = (r.balance || '').trim().toLowerCase();
           if (selections.style === 'attacking') return balance === 'head heavy';
           if (selections.style === 'defensive') return balance === 'head light';
           return balance === 'even balance';
         });
 
         // Try style and budget
-        let styleAndBudgetMatches = styleMatches.filter(r => {
+        const styleAndBudgetMatches = styleMatches.filter(r => {
           const price = r.price;
           if (selections.budget === 'low') return price <= 150;
           if (selections.budget === 'medium') return price <= 220;
@@ -178,7 +210,10 @@ export default function RacketFinderScreen() {
       
       {/* Header Bar */}
       <View style={[styles.header, { borderBottomColor: colors.border }]}>
-        <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
+        <TouchableOpacity
+          onPress={() => (router.canGoBack() ? router.back() : router.replace('/(tabs)'))}
+          style={styles.backButton}
+        >
           <Ionicons name="chevron-back" size={24} color={colors.text} />
         </TouchableOpacity>
         <Text style={[styles.headerTitle, { color: colors.text }]}>Tìm Vợt Phù Hợp</Text>
@@ -290,7 +325,7 @@ export default function RacketFinderScreen() {
               </View>
               <View style={styles.optionTextContainer}>
                 <Text style={[styles.optionLabel, { color: colors.text }]}>Đã chơi trung bình / Khá</Text>
-                <Text style={[styles.optionDesc, { color: colors.textSecondary }]}>Phù hợp đũa cứng vừa (Medium), dung hòa giữa trợ lực lực và độ chuẩn cầu.</Text>
+                <Text style={[styles.optionDesc, { color: colors.textSecondary }]}>Phù hợp đũa cứng vừa (Medium), dung hòa giữa trợ lực và độ chuẩn cầu.</Text>
               </View>
             </TouchableOpacity>
 
@@ -471,7 +506,13 @@ export default function RacketFinderScreen() {
                         activeOpacity={0.9}
                         onPress={() => router.push({ pathname: '/product/[id]', params: { id: product._id } })}
                       >
-                        <Image source={{ uri: product.images?.[0] }} style={styles.productImage} resizeMode="cover" />
+                        {product.images?.[0] ? (
+                          <Image source={{ uri: product.images[0] }} style={styles.productImage} resizeMode="cover" />
+                        ) : (
+                          <View style={[styles.productImage, { backgroundColor: colors.border, justifyContent: 'center', alignItems: 'center' }]}>
+                            <Ionicons name="image-outline" size={28} color={colors.textSecondary} />
+                          </View>
+                        )}
                         <View style={styles.productDetails}>
                           <Text style={[styles.productBrand, { color: colors.primary }]}>{product.brand}</Text>
                           <Text style={[styles.productNameText, { color: colors.text }]} numberOfLines={1}>{product.name}</Text>
@@ -489,10 +530,13 @@ export default function RacketFinderScreen() {
                           </View>
                           
                           <View style={styles.priceRow}>
-                            <Text style={[styles.productPrice, { color: colors.text }]}>${product.price.toFixed(2)}</Text>
+                            <Text style={[styles.productPrice, { color: colors.text }]}>${(product.price ?? 0).toFixed(2)}</Text>
                             <TouchableOpacity 
                               style={[styles.addToCartBtn, { backgroundColor: colors.primary }]}
-                              onPress={() => addToCart(product._id, 1)}
+                              onPress={(e) => {
+                                e.stopPropagation();
+                                addToCart(product._id, 1);
+                              }}
                             >
                               <Ionicons name="cart-outline" size={18} color="#ffffff" />
                             </TouchableOpacity>

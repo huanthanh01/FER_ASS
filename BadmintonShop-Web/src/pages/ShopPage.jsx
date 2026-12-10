@@ -141,16 +141,17 @@ export default function ShopPage() {
       <div className="shop-header">
         <h1 className="shop-title">Shop All Gear</h1>
 
-        <form className="search-bar" onSubmit={handleSearchSubmit}>
+        <form className="search-bar" onSubmit={handleSearchSubmit} role="search">
           <input
             type="text"
             className="form-control search-input"
             placeholder="Search products..."
+            aria-label="Search products"
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
           />
-          <button type="submit" className="search-btn">
-            <HiOutlineSearch size={20} />
+          <button type="submit" className="search-btn" aria-label="Submit search">
+            <HiOutlineSearch size={20} aria-hidden="true" />
           </button>
         </form>
       </div>
@@ -178,7 +179,7 @@ export default function ShopPage() {
         </aside>
 
         {/* Main Content */}
-        <main className="shop-content">
+        <section className="shop-content" aria-label="Product catalog">
           <div className="shop-toolbar">
             <div className="results-count">
               Showing {products.length} of {totalProducts} products
@@ -268,7 +269,7 @@ export default function ShopPage() {
               </button>
             </div>
           )}
-        </main>
+        </section>
       </div>
     </div>
   );

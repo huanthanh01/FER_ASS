@@ -35,9 +35,11 @@ export default function ProductCard({ product }) {
         <img src={imageUrl} alt={product.name} className="product-image" />
         
         <button 
+          type="button"
           className={`product-favorite-btn ${isFav ? 'active' : ''}`}
           onClick={handleFavoriteClick}
           title={isFav ? "Remove from wishlist" : "Add to wishlist"}
+          aria-label={isFav ? `Remove ${product.name} from wishlist` : `Add ${product.name} to wishlist`}
         >
           {isFav ? <HiHeart size={18} /> : <HiOutlineHeart size={18} />}
         </button>
@@ -70,9 +72,11 @@ export default function ProductCard({ product }) {
             )}
           </div>
           <button 
+            type="button"
             className="btn btn-primary add-to-cart-btn"
             onClick={handleAddToCart}
             title="Add to Cart"
+            aria-label={`Add ${product.name} to cart`}
           >
             <HiOutlineShoppingCart size={18} />
           </button>

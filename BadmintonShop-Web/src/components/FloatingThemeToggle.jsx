@@ -157,14 +157,22 @@ export default function FloatingThemeToggle() {
 
   return (
     <button
+      type="button"
       ref={buttonRef}
       onMouseDown={handleMouseDown}
       onTouchStart={handleTouchStart}
       onTouchMove={handleTouchMove}
       onTouchEnd={handleTouchEnd}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          toggleTheme();
+        }
+      }}
       style={buttonStyle}
       className="floating-theme-button"
       title="Drag me! Click to switch theme"
+      aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
     >
       {theme === 'dark' ? (
         <HiOutlineMoon size={26} style={{ pointerEvents: 'none' }} />
